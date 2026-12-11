@@ -6,7 +6,13 @@ import { sendEmail, templateReimbursementSubmitted } from '~~/server/utils/email
 import { ITEM_CATEGORIES, OTHER_CATEGORY, JUSTIFICATION_REQUIRED_CATEGORIES } from '~~/shared/constants/categories'
 import { ROLES } from '~~/shared/constants/roles'
 
-const UPLOAD_DIR = join(process.cwd(), 'efs', 'uploads', 'receipts')
+function uploadDir(): string {
+  const uploadStoragePath = useRuntimeConfig().uploadStoragePath
+  if (typeof uploadStoragePath !== 'string' || !uploadStoragePath) {
+    throw createError({ statusCode: 500, message: 'UPLOAD_STORAGE_PATH is not set' })
+  }
+  return join(process.cwd(), uploadStoragePath)
+}
 
 interface ReimbursementItemInput {
   receiptDate: string
@@ -64,6 +70,7 @@ export default defineEventHandler(async event => {
     }
 
     // Create any new vendors inline, and persist uploaded receipt files
+    const UPLOAD_DIR = uploadDir()
     await mkdir(UPLOAD_DIR, { recursive: true })
     const resolvedItems = await Promise.all(
       (items as ReimbursementItemInput[]).map(async item => {
