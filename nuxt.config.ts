@@ -51,6 +51,9 @@ export default defineNuxtConfig({
     // Temporary variable for logging in during demos
     emailOtpRecipient: process.env.EMAIL_OTP_RECIPIENT,
 
+    // Receipt images. Relative to the project root, no trailing slash.
+    uploadStoragePath: process.env.UPLOAD_STORAGE_PATH ?? '',
+
     public: {
       betterAuthUrl: process.env.BETTER_AUTH_URL ?? 'http://localhost:3000',
     },
